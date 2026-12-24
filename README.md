@@ -26,6 +26,23 @@ flowchart TD
     J -- otherwise --> X
 ```
 
+## Sample output
+
+The three code agents on one alert of each type (real output, no model needed):
+
+```text
+scenario          zone                 evidence                            duplicate
+real              pass  inside zone    pass  31 frames at confidence 0.8      pass  new event
+outside_zone      FAIL  outside zone   pass  31 frames at confidence 0.8      pass  new event
+weak_evidence     pass  inside zone    FAIL  31 frames at confidence 0.24     pass  new event
+duplicate         pass  inside zone    pass  31 frames at confidence 0.8      FAIL  already alerted
+exempt            pass  inside zone    pass  31 frames at confidence 0.8      pass  new event
+note_other_zone   pass  inside zone    pass  31 frames at confidence 0.8      pass  new event
+note_expired      pass  inside zone    pass  31 frames at confidence 0.8      pass  new event
+```
+
+The last three scenarios pass every code check on purpose: telling them apart needs the policy agent to read the site notes. **LLM agent output is not shown because no real model has been run yet.**
+
 ## Design
 
 Geometry and timing are done in code; the LLM is used only where language is needed.
