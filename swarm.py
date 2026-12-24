@@ -43,7 +43,7 @@ TOOL_AGENTS = {"zone": zone_agent, "evidence": evidence_agent, "duplicate": dupl
 
 # ---- LLM agents ----
 
-def chat(system, user, retries=3):
+def chat(system, user, retries=8):
     """One JSON reply from any OpenAI-compatible endpoint. Returns (dict, tokens)."""
     body = json.dumps({
         "model": os.environ["LLM_MODEL"],
@@ -66,7 +66,10 @@ def chat(system, user, retries=3):
         except (urllib.error.URLError, TimeoutError, ValueError, KeyError) as e:
             if attempt == retries - 1:
                 raise RuntimeError(f"LLM call failed after {retries} tries: {e}") from e
-            time.sleep(2 ** attempt * 2)  # free tiers rate-limit
+            limited = getattr(e, "code", None) == 429
+            if limited and int(e.headers.get("retry-after") or 0) > 120:
+                raise RuntimeError("LLM quota used up: retry-after is " + e.headers["retry-after"] + "s") from e
+            time.sleep(31 if limited else 2 ** min(attempt, 4))  # free tiers rate-limit
 
 
 def stub(system, user):
