@@ -9,22 +9,11 @@ A camera says "someone has no helmet". Before a person is disturbed, a few small
 
 ## Flow
 
-```mermaid
-flowchart TD
-    A[Camera alert + site notes] --> Z["Zone agent (code)"]
-    A --> E["Evidence agent (code)"]
-    A --> D["Duplicate agent (code)"]
-    A --> P["Policy agent (LLM)"]
-    Z --> G{All code checks pass?}
-    E --> G
-    D --> G
-    G -- no --> X[Suppress]
-    G -- yes --> S["Skeptic agent (LLM)"]
-    P --> S
-    S --> J["Judge agent (LLM)"]
-    J -- every finding supports it --> Y[Send alert]
-    J -- otherwise --> X
-```
+![Architecture](docs/architecture.png)
+
+**[Watch the whiteboard explainer video](docs/explainer.mp4)** (narrated, under 2 minutes)
+
+Both are generated with Pillow by [`docs/make_diagrams.py`](docs/make_diagrams.py).
 
 ## Sample output
 
