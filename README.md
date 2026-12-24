@@ -3,16 +3,30 @@
 Camera safety systems raise many false alarms. AlertSwarm is a small agent swarm that
 decides whether an alert should reach a person, using plain-English site notes.
 
+## In plain words
+
+A camera says "someone has no helmet". Before a person is disturbed, a few small checkers look at it: is the person really in the area, was it seen clearly, was it already reported, and does a site note allow it today? Only an alert that survives all of them is sent.
+
+## Flow
+
+```mermaid
+flowchart TD
+    A[Camera alert + site notes] --> Z["Zone agent (code)"]
+    A --> E["Evidence agent (code)"]
+    A --> D["Duplicate agent (code)"]
+    A --> P["Policy agent (LLM)"]
+    Z --> G{All code checks pass?}
+    E --> G
+    D --> G
+    G -- no --> X[Suppress]
+    G -- yes --> S["Skeptic agent (LLM)"]
+    P --> S
+    S --> J["Judge agent (LLM)"]
+    J -- every finding supports it --> Y[Send alert]
+    J -- otherwise --> X
 ```
-alert ─┬─ zone agent       (code)  is the person really inside the zone?
-       ├─ evidence agent   (code)  enough frames and confidence?
-       ├─ duplicate agent  (code)  already alerted?
-       └─ policy agent     (LLM)   do the site notes allow this here, now?
-                 │
-        any code check failed? ── yes ──> suppress (no more LLM calls)
-                 │ no
-          skeptic agent (LLM) ──> judge (LLM) ──> send / suppress
-```
+
+## Design
 
 Geometry and timing are done in code; the LLM is used only where language is needed.
 `eval.py` compares the swarm with a single LLM call on the same labelled alerts
